@@ -8,7 +8,7 @@
             {% if products %}
                 <div class="row">
                     {% for product in products %}
-                    <div class="col-11 col-md-4">
+                    <div class="col-11 col-md-4 mb-2 m-sm-auto">
                         <a href="{% url "single-product" product.id %}" class="text-decoration-none">
                         <div class="card">
                             {% if product.thumbnail %}

@@ -3,12 +3,12 @@
 
     <div class="container">
     <h1 class="text-center fs-4 my-4">Products</h1>
-        <a href="" class="btn btn-dark my-2">Add Product</a>
+        <a href="{% url "add-product" %}" class="btn btn-dark my-2">Add Product</a>
         {% if products %}
             <div class="row">
                 {% for product in products %}
 
-                <div class="col-11 col-md-4">
+                <div class="col-11 col-md-4 mb-2 m-auto m-md-0 mb-md-2">
                     <a href="{% url "single-product" product.id %}" class="text-decoration-none">
                     <div class="card">
                         {% if product.thumbnail %}
@@ -28,11 +28,7 @@
                 </div>
     
                 {% endfor %}
-
             </div>
-        
-
-
         {% else %}
             <h3>No Product Available</h3>
             

@@ -1,6 +1,6 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import Products, ProductSpec, Category
-from .forms import ProductForm
+from .forms import ProductForm, SpecForm
 # Create your views here.
 
 
@@ -9,7 +9,7 @@ from .forms import ProductForm
 
 def homeView(request):
     username = "Temi"
-    products = Products.objects.all()[:3]
+    products = Products.objects.all().order_by("?")[:3]
     return render(
         request, 
         template_name="index.html",
@@ -27,7 +27,7 @@ def aboutView(request):
 
 def productView(request):
     
-    products = Products.objects.all()
+    products = Products.objects.all().order_by("-created_at")
     # products = Products.objects.filter(quantity__gte = 20)
     # products = Products.objects.filter(quantity__lte = 20)
     # products = Products.objects.filter(title__icontains = "guc")
@@ -54,13 +54,20 @@ def productView(request):
     
 
 def singleProduct(request, id):
-    product = Products.objects.get(id = id)
+    try:
+        product = Products.objects.get(id = id)
+    except Products.DoesNotExist:
+        return redirect("products")
+    
+    spec_form = SpecForm()
+    # product = get_object_or_404(Products, id=id)
     
     return render(
         request,
         template_name="single.html",
         context= {
-            "product": product
+            "product": product,
+            "spec_form": spec_form
         }
     )
     
@@ -85,3 +92,57 @@ def addProductView(request):
                 "form": form
             }
         )
+        
+
+
+def deleteProduct(request, id):
+    try:
+        product = Products.objects.get(id = id)
+    except Products.DoesNotExist:
+        return redirect("products")
+    
+    product.delete()
+    return redirect("products")
+
+
+def editProduct(request, id):
+    try:
+        product = Products.objects.get(id = id)
+    except Products.DoesNotExist:
+        return redirect("products")
+    
+    if request.method=="POST":
+        form = ProductForm(request.POST, request.FILES, instance=product)
+        if form.is_valid():
+            form.save()
+        
+        return redirect("single-product", id)
+            
+    else:
+        
+        form = ProductForm(instance=product)
+        return render(
+            request,
+            template_name="form.html",
+            context={
+                "form": form
+            }
+        )
+        
+
+def addProductSpec(request, id):
+    try:
+        product = Products.objects.get(id = id)
+    except Products.DoesNotExist:
+        return redirect("products")
+    
+    if request.method == "POST":
+        spec_form = SpecForm(request.POST)
+        if spec_form.is_valid():
+            form = spec_form.save(commit=False)
+            form.product = product
+            form.save()
+        else:
+            print(spec_form.errors)
+            
+    return redirect("single-product", id)

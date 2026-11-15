@@ -1,5 +1,5 @@
 from django import forms 
-from .models import Products
+from .models import Products, ProductSpec
 
 
 class ProductForm(forms.ModelForm):
@@ -13,4 +13,13 @@ class ProductForm(forms.ModelForm):
             "category",
             "status",
             "thumbnail"
+        ]
+        
+
+class SpecForm(forms.ModelForm):
+    class Meta:
+        model = ProductSpec
+        fields = [
+            "field_name",
+            "field_value"
         ]

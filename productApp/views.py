@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Products, ProductSpec, Category
 from .forms import ProductForm, SpecForm
+from django.contrib.auth.decorators import login_required, user_passes_test
+from .utils import user_is_staff
 # Create your views here.
 
 
@@ -72,7 +74,8 @@ def singleProduct(request, id):
     )
     
     
-
+# @user_passes_test(lambda user: user.is_authenticated and user.is_staff)
+@user_passes_test(user_is_staff)
 def addProductView(request):
     
     if request.method=="POST":
@@ -80,10 +83,8 @@ def addProductView(request):
         if form.is_valid():
             form.save()
         
-        return redirect("products")
-           
+        return redirect("products")  
     else:
-        
         form = ProductForm()
         return render(
             request,
@@ -94,7 +95,7 @@ def addProductView(request):
         )
         
 
-
+@user_passes_test(user_is_staff)
 def deleteProduct(request, id):
     try:
         product = Products.objects.get(id = id)
@@ -105,6 +106,7 @@ def deleteProduct(request, id):
     return redirect("products")
 
 
+@user_passes_test(user_is_staff)
 def editProduct(request, id):
     try:
         product = Products.objects.get(id = id)
@@ -130,6 +132,7 @@ def editProduct(request, id):
         )
         
 
+@user_passes_test(user_is_staff)
 def addProductSpec(request, id):
     try:
         product = Products.objects.get(id = id)

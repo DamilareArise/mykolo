@@ -16,7 +16,7 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from productApp.views import homeView, aboutView, productView, singleProduct, addProductView, deleteProduct, editProduct, addProductSpec
 from django.conf import settings
 from django.conf.urls.static import static
@@ -30,7 +30,8 @@ urlpatterns = [
     path("add-product/", addProductView, name="add-product"),
     path("delete-product/<int:id>/", deleteProduct, name="delete-product"),
     path("edit-product/<int:id>/", editProduct, name="edit-product"),
-    path("add-spec/<int:id>/", addProductSpec, name="add-spec")
+    path("add-spec/<int:id>/", addProductSpec, name="add-spec"),
+    path("accounts/", include("django.contrib.auth.urls"))
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

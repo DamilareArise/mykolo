@@ -3,6 +3,7 @@ from .models import Products, ProductSpec, Category
 from .forms import ProductForm, SpecForm
 from django.contrib.auth.decorators import login_required, user_passes_test
 from .utils import user_is_staff
+from django.contrib import messages
 # Create your views here.
 
 
@@ -82,7 +83,8 @@ def addProductView(request):
         form = ProductForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
-        
+            messages.success(request, "Product added successfully.")
+        messages.error(request, "There was an error adding the product. Please check the form and try again.")
         return redirect("products")  
     else:
         form = ProductForm()
@@ -102,7 +104,9 @@ def deleteProduct(request, id):
     except Products.DoesNotExist:
         return redirect("products")
     
+    
     product.delete()
+    messages.success(request, "Product deleted successfully.")
     return redirect("products")
 
 
@@ -117,7 +121,9 @@ def editProduct(request, id):
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
             form.save()
-        
+            messages.success(request, "Product updated successfully.")
+        else:
+            messages.error(request, "There was an error updating the product. Please check the form and try again.")
         return redirect("single-product", id)
             
     else:
@@ -145,7 +151,9 @@ def addProductSpec(request, id):
             form = spec_form.save(commit=False)
             form.product = product
             form.save()
+            messages.success(request, "Product specification added successfully.")
         else:
-            print(spec_form.errors)
+            messages.error(request, "There was an error adding the product specification. Please check the form and try again.")
+            
             
     return redirect("single-product", id)

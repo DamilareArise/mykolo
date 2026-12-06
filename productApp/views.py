@@ -154,6 +154,6 @@ def addProductSpec(request, id):
             messages.success(request, "Product specification added successfully.")
         else:
             messages.error(request, "There was an error adding the product specification. Please check the form and try again.")
-            
+         
             
     return redirect("single-product", id)
